@@ -25,7 +25,7 @@ void main_page_display(void)
 		ui_draw_image(15, 15, &image_wifi);
 		
 		//wifi_ssid
-		main_page_redraw_wifi_ssid(WIFI_SSID);
+		main_page_redraw_wifi_ssid("OPPO Find X9 Pro");
 		
 		//ʱ͸
 		ui_draw_image(15, 112, &image_others);

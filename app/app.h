@@ -1,7 +1,8 @@
 #ifndef __APP_H__
 #define __APP_H__
 
-#include "app_config.local.h"
+#define WIFI_SSID		"OPPO Find X9 Pro"
+#define WIFI_PASSWD		"15659369317aa"
 
 void wireless_init(void);
 void wifi_wait_connect(void);

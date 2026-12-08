@@ -14,6 +14,3 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 @eaDir/
-
-# Local Wi-Fi and weather service credentials
-/app/app_config.local.h
