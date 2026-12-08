@@ -1,0 +1,19 @@
+# Keil MDK build output
+/mdk/Objects/
+/mdk/Listings/
+/generated/*_upgrade.xbin
+
+# Keil workspace settings and backups
+/mdk/*.uvguix*
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Windows and Synology metadata
+Thumbs.db
+Desktop.ini
+@eaDir/
+
+# Local Wi-Fi and weather service credentials
+/app/app_config.local.h
