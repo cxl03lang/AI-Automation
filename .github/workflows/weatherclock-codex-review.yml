@@ -1,4 +1,4 @@
-name: WeatherClock read-only review
+name: WeatherClock static check
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  review:
+  static-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,31 +16,27 @@ jobs:
           persist-credentials: false
 
       - name: Record source hash
-        id: source
+        id: source_before
         env:
           SOURCE_HASH: ${{ hashFiles('app/**', 'driver/**') }}
         run: |
           test -n "$SOURCE_HASH"
           printf 'hash=%s\n' "$SOURCE_HASH" >> "$GITHUB_OUTPUT"
 
-      - name: Run Codex review
-        uses: openai/codex-action@v1
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          prompt-file: .github/codex/prompts/weatherclock-review.md
-          permission-profile: ":read-only"
-          safety-strategy: drop-sudo
-          output-file: codex-output.md
+      - name: Check indoor display arguments
+        id: check
+        run: python3 scripts/check_weatherclock_display.py
 
       - name: Verify source hash
+        if: ${{ !cancelled() && steps.source_before.outcome == 'success' }}
         env:
-          BEFORE: ${{ steps.source.outputs.hash }}
+          BEFORE: ${{ steps.source_before.outputs.hash }}
           AFTER: ${{ hashFiles('app/**', 'driver/**') }}
         run: test -n "$BEFORE" && test "$BEFORE" = "$AFTER"
 
-      - name: Upload review report
+      - name: Upload check report
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
-          name: weatherclock-codex-review
-          path: codex-output.md
-          if-no-files-found: error
+          name: weatherclock-static-check
+          path: weatherclock-static-check.md
