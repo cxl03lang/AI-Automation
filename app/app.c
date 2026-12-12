@@ -162,8 +162,8 @@ static void inner_update(void)
     last_humidity = humidity;
     
     printf("[AHT20] Temperature: %.1f, Humidity: %.1f\n", temperature, humidity);
-    main_page_redraw_inner_temperature(humidity);
-    main_page_redraw_inner_humidity(temperature);
+    main_page_redraw_inner_temperature(temperature);
+    main_page_redraw_inner_humidity(humidity);
 }
 
 static void outdoor_update(void)
