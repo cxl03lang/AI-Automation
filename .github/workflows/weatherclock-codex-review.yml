@@ -1,4 +1,4 @@
-name: WeatherClock static check
+name: WeatherClock 静态检查
 
 on:
   push:
@@ -9,13 +9,15 @@ permissions:
 
 jobs:
   static-check:
+    name: 室内温湿度静态检查
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: 检出源码
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - name: Record source hash
+      - name: 记录源码哈希
         id: source_before
         env:
           SOURCE_HASH: ${{ hashFiles('app/**', 'driver/**') }}
@@ -23,18 +25,18 @@ jobs:
           test -n "$SOURCE_HASH"
           printf 'hash=%s\n' "$SOURCE_HASH" >> "$GITHUB_OUTPUT"
 
-      - name: Check indoor display arguments
+      - name: 检查室内温湿度显示传参
         id: check
         run: python3 scripts/check_weatherclock_display.py
 
-      - name: Verify source hash
+      - name: 比对源码哈希
         if: ${{ !cancelled() && steps.source_before.outcome == 'success' }}
         env:
           BEFORE: ${{ steps.source_before.outputs.hash }}
           AFTER: ${{ hashFiles('app/**', 'driver/**') }}
         run: test -n "$BEFORE" && test "$BEFORE" = "$AFTER"
 
-      - name: Upload check report
+      - name: 上传检查报告
         if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:

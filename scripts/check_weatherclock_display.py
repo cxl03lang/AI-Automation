@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -11,11 +12,11 @@ function = re.search(
     re.MULTILINE | re.DOTALL,
 )
 
-lines = ["# WeatherClock 室内温湿度传参检查", ""]
+results = []
 passed = function is not None
 
 if function is None:
-    lines.append("- FAIL — 在 app/app.c 中找不到 inner_update()。")
+    results.append("- 失败：在 `app/app.c` 中找不到 `inner_update()`。")
 else:
     for name, expected in (
         ("main_page_redraw_inner_temperature", "temperature"),
@@ -27,7 +28,7 @@ else:
             re.MULTILINE,
         ))
         if len(calls) != 1:
-            lines.append(f"- FAIL — {name}() 应有且仅有一个简单变量调用。")
+            results.append(f"- 失败：`{name}()` 应有且仅有一个简单变量调用。")
             passed = False
             continue
 
@@ -36,14 +37,31 @@ else:
         line = text.count("\n", 0, function.start() + call.start()) + 1
         correct = actual == expected
         passed = passed and correct
-        status = "PASS" if correct else "FAIL"
-        lines.append(
-            f"- {status} — {source_path.as_posix()}:{line} "
+        status = "通过" if correct else "失败"
+        results.append(
+            f"- {status}：`{source_path.as_posix()}:{line}` "
             f"`{name}({actual})`，期望实参为 `{expected}`。"
         )
 
-lines += ["", "待上板验证：AHT20 实际读数、屏幕显示和刷新行为。"]
+overall_status = "通过" if passed else "失败"
+lines = [
+    "# WeatherClock 室内温湿度传参检查",
+    "",
+    "## 摘要",
+    "",
+    f"室内温湿度显示传参静态检查结果为**{overall_status}**。",
+    "",
+    "## 测试",
+    "",
+    *results,
+    "",
+    "待上板验证：AHT20 实际读数、屏幕显示和刷新行为。",
+]
 report = "\n".join(lines) + "\n"
 report_path.write_text(report, encoding="utf-8")
+summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary_path:
+    with Path(summary_path).open("a", encoding="utf-8") as summary:
+        summary.write(report)
 print(report)
 raise SystemExit(0 if passed else 1)
