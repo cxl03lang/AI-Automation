@@ -1,0 +1,46 @@
+name: WeatherClock read-only review
+
+on:
+  push:
+    branches: [codex/weatherclock-ci-lab]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Record source hash
+        id: source
+        env:
+          SOURCE_HASH: ${{ hashFiles('app/**', 'driver/**') }}
+        run: |
+          test -n "$SOURCE_HASH"
+          printf 'hash=%s\n' "$SOURCE_HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Run Codex review
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: .github/codex/prompts/weatherclock-review.md
+          permission-profile: ":read-only"
+          safety-strategy: drop-sudo
+          output-file: codex-output.md
+
+      - name: Verify source hash
+        env:
+          BEFORE: ${{ steps.source.outputs.hash }}
+          AFTER: ${{ hashFiles('app/**', 'driver/**') }}
+        run: test -n "$BEFORE" && test "$BEFORE" = "$AFTER"
+
+      - name: Upload review report
+        uses: actions/upload-artifact@v4
+        with:
+          name: weatherclock-codex-review
+          path: codex-output.md
+          if-no-files-found: error
