@@ -1,0 +1,40 @@
+name: 推送代码审查
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: 检出推送版本和提交历史
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Cppcheck
+        id: install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+
+      - name: 审查差异并生成 Markdown
+        id: review
+        if: ${{ !cancelled() && steps.install.outcome != 'skipped' }}
+        run: python3 scripts/review_changes.py --event "$GITHUB_EVENT_PATH" --output "$RUNNER_TEMP/code-review.md"
+
+      - name: 上传 Markdown 审查报告
+        if: ${{ !cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: code-review
+          path: ${{ runner.temp }}/code-review.md
+          if-no-files-found: error
+          retention-days: 30
