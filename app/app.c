@@ -238,3 +238,4 @@ void app_init(void)
     xTimerStart(inner_update_timer, 0);
     xTimerStart(outdoor_update_timer, 0);
 }
+//cxl
