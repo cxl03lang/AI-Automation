@@ -1,4 +1,4 @@
-name: 推送代码审查
+name: DeepSeek 推送代码审查
 
 on:
   push:
@@ -25,10 +25,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cppcheck
 
-      - name: 审查差异并生成 Markdown
+      - name: 运行 DeepSeek 和静态检查
         id: review
         if: ${{ !cancelled() && steps.install.outcome != 'skipped' }}
-        run: python3 scripts/review_changes.py --event "$GITHUB_EVENT_PATH" --output "$RUNNER_TEMP/code-review.md"
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python3 scripts/review_changes.py --event "$GITHUB_EVENT_PATH" --deepseek --output "$RUNNER_TEMP/code-review.md"
 
       - name: 上传 Markdown 审查报告
         if: ${{ !cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure') }}
